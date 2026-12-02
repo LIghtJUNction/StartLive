@@ -6,7 +6,7 @@ from requests.sessions import Session
 from startlive.core.app_state import create_session
 from startlive.core.constant import HeadersType
 from startlive.core.exceptions.WorkerException import WorkerException
-from . import Presenter
+from .Presenter import Presenter
 
 
 class BaseWorker:

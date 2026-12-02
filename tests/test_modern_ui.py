@@ -6,6 +6,7 @@ from pathlib import Path
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtGui import QFont
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
 from startlive.core import app_state
@@ -111,6 +112,8 @@ class ModernUiTests(unittest.TestCase):
         parent.show()
         panel.show()
         parent.activateWindow()
+        self.assertTrue(QTest.qWaitForWindowActive(parent),
+                        "focus test window did not activate")
         for button in (panel.start_btn, panel.stop_btn,
                        panel.copy_addr_btn, panel.connect_btn):
             button.setEnabled(True)

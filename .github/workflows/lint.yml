@@ -42,6 +42,11 @@ jobs:
       - name: Install all locked dependency groups
         run: uv sync --locked --all-groups --python "${{ matrix.python-version }}"
 
+      - name: Install Qt runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libegl1
+
       - name: Smoke-test runtime imports
         run: >-
           uv run --no-sync python -c
