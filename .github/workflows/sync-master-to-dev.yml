@@ -3,6 +3,7 @@ name: Sync master to dev
 on:
   push:
     branches: [ master ]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,13 +18,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dev
+          ref: master
           fetch-depth: 0
 
+      - name: Check whether the optional dev branch exists
+        id: target
+        shell: bash
+        run: |
+          if git ls-remote --exit-code --heads origin refs/heads/dev; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            if [[ "$status" -ne 2 ]]; then
+              exit "$status"
+            fi
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The dev branch has been removed; no synchronization is needed."
+          fi
+
       - name: Merge master into dev
+        if: steps.target.outputs.exists == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git fetch origin master
+          git fetch origin refs/heads/dev
+          git switch --detach FETCH_HEAD
+          previous=$(git rev-parse HEAD)
           git merge --no-edit origin/master
-          git push origin HEAD:dev
+          git merge-base --is-ancestor "$previous" HEAD
+          # Protect against branch deletion or a concurrent update after the fetch.
+          git push --force-with-lease="refs/heads/dev:$previous" origin HEAD:dev
